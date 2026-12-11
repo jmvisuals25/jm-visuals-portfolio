@@ -67,10 +67,24 @@ document.addEventListener('DOMContentLoaded',()=>{
   lightbox.querySelector('.lightbox-next').addEventListener('click',()=>showProject(currentIndex+1));
   lightbox.addEventListener('click',event=>{if(event.target===lightbox)closePreview()});
   document.addEventListener('keydown',event=>{
-    if(lightbox.hidden)return;
-    if(event.key==='Escape')closePreview();
-    if(event.key==='ArrowLeft')showProject(currentIndex-1);
-    if(event.key==='ArrowRight')showProject(currentIndex+1);
+    if(lightbox.hidden){
+      if(event.key==='Escape'&&nav&&nav.classList.contains('is-open')){
+        menuButton.setAttribute('aria-expanded','false');
+        menuButton.setAttribute('aria-label','Open navigation');
+        nav.classList.remove('is-open');
+        menuButton.focus();
+      }
+      return;
+    }
+    if(event.key==='Escape'){closePreview();return}
+    if(event.key==='ArrowLeft'){showProject(currentIndex-1);return}
+    if(event.key==='ArrowRight'){showProject(currentIndex+1);return}
+    if(event.key==='Tab'){
+      const focusable=[...lightbox.querySelectorAll('button:not([disabled])')];
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+    }
   });
 
   const revealTargets=document.querySelectorAll('section .section-heading,section .panel,section .experience-grid,section .cards,section .portfolio-toolbar,section .gallery,section .skills-grid,section .contact-panel');
