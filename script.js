@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 
   const filterButtons=[...document.querySelectorAll('.filter-btn')];
-  const projectCards=[...document.querySelectorAll('.gallery-item')];
+  let projectCards=[...document.querySelectorAll('.gallery-item')];
   filterButtons.forEach(button=>button.addEventListener('click',()=>{
     const filter=button.dataset.filter;
     filterButtons.forEach(item=>{
@@ -55,13 +55,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.body.classList.remove('lightbox-open');
     if(lastFocused)lastFocused.focus();
   }
-  projectCards.forEach(card=>card.addEventListener('click',()=>{
+  const gallery=document.querySelector('.gallery');
+  gallery.addEventListener('click',event=>{
+    const card=event.target.closest('.gallery-item');
+    if(!card||card.hidden)return;
     lastFocused=card;
     showProject(visibleCards().indexOf(card));
     lightbox.hidden=false;
     document.body.classList.add('lightbox-open');
     lightbox.querySelector('.lightbox-close').focus();
-  }));
+  });
   lightbox.querySelector('.lightbox-close').addEventListener('click',closePreview);
   lightbox.querySelector('.lightbox-prev').addEventListener('click',()=>showProject(currentIndex-1));
   lightbox.querySelector('.lightbox-next').addEventListener('click',()=>showProject(currentIndex+1));
@@ -97,4 +100,27 @@ document.addEventListener('DOMContentLoaded',()=>{
     },{threshold:.12});
     revealTargets.forEach(target=>{target.classList.add('reveal');observer.observe(target)});
   }
+
+  // If Supabase is configured, load published CMS projects. Otherwise keep the curated static gallery.
+  const cmsConfig=window.JM_SUPABASE_CONFIG||{};
+  if(window.supabase?.createClient&&cmsConfig.url&&cmsConfig.anonKey&&!cmsConfig.url.includes('YOUR_PROJECT')&&!cmsConfig.anonKey.includes('YOUR_PUBLIC')){
+    const cms=window.supabase.createClient(cmsConfig.url,cmsConfig.anonKey);
+    cms.from('portfolio_projects').select('id,title,category,image_path,featured,sort_order').eq('published',true).order('sort_order',{ascending:true}).then(({data,error})=>{
+      if(error||!data?.length)return;
+      const fragment=document.createDocumentFragment();
+      data.forEach(project=>{
+        const card=document.createElement('button');card.type='button';card.className='gallery-item';card.dataset.category=project.category;card.dataset.projectId=project.id;card.setAttribute('aria-label','View '+project.title);
+        const img=document.createElement('img');img.src=cms.storage.from('portfolio-images').getPublicUrl(project.image_path).data.publicUrl;img.alt=project.title;img.loading='lazy';
+        const overlay=document.createElement('span');overlay.className='gallery-overlay';const label=document.createElement('span');label.textContent=project.title;const marker=document.createElement('b');marker.textContent='↗';overlay.append(label,marker);card.append(img,overlay);fragment.append(card);
+      });
+      gallery.replaceChildren(fragment);
+      projectCards=[...gallery.querySelectorAll('.gallery-item')];
+      const allButton=filterButtons.find(button=>button.dataset.filter==='all');
+      if(allButton){allButton.innerHTML='All Work <span>'+projectCards.length+'</span>';}
+      filterButtons.forEach(button=>{if(button.dataset.filter!=='all'){const count=projectCards.filter(card=>card.dataset.category===button.dataset.filter).length;const label=button.textContent.replace(/\s+\d+$/,'').trim();button.textContent=label+' ';const countSpan=document.createElement('span');countSpan.textContent=count;button.append(countSpan);}});
+      const activeFilter=filterButtons.find(button=>button.getAttribute('aria-pressed')==='true')?.dataset.filter||'all';
+      projectCards.forEach(card=>{card.hidden=activeFilter!=='all'&&card.dataset.category!==activeFilter;});
+    });
+  }
+
 });
