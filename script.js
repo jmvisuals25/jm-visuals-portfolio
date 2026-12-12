@@ -1,7 +1,21 @@
 (() => {
-  const navLinks = document.querySelectorAll('nav a');
+  const nav = document.querySelector('#site-nav');
+  const navToggle = document.querySelector('#nav-toggle');
+  const navLinks = document.querySelectorAll('#site-nav a');
+  function closeMobileNav() {
+    if (!nav || !navToggle) return;
+    nav.classList.remove('is-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+    navToggle.textContent = 'Menu ☰';
+  }
+  if (navToggle && nav) navToggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('is-open');
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.textContent = open ? 'Close ×' : 'Menu ☰';
+  });
   navLinks.forEach(link => link.addEventListener('click', () => {
     document.querySelector(link.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    closeMobileNav();
   }));
 
   const gallery = document.querySelector('#portfolio-gallery');
