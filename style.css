@@ -67,3 +67,14 @@ body{background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--
 [dir="rtl"] .meta{letter-spacing:0}
 [dir="rtl"] .filter-btn{font-family:'Noto Sans Arabic','DM Sans',sans-serif}
 @media(max-width:520px){[dir="rtl"] .floating-label{left:auto;right:8px}}
+
+
+/* Compact mobile navigation */
+.nav-toggle{display:none;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#f5f7ff;border-radius:10px;padding:10px 13px;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
+.nav-toggle:hover{border-color:var(--lime);color:var(--lime)}
+@media(max-width:900px){
+  .logo{order:1}.language-toggle{order:2}.talk{order:3}.nav-toggle{display:inline-flex;order:4}
+  #site-nav{display:none;order:5;width:100%;padding:12px 4px 4px;flex-direction:column;align-items:stretch;gap:0}
+  #site-nav.is-open{display:flex}
+  #site-nav a{padding:12px 10px;border-top:1px solid rgba(255,255,255,.07)}
+}
