@@ -18,6 +18,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate JavaScript syntax
+        run: |
+          node --check script.js
+          node --check admin.js
+          node --check language.js
       - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium
