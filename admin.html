@@ -21,5 +21,21 @@
 <label>Display order<input id="project-order" type="number" min="0" step="1" value="0"></label><label class="check-label"><input id="project-featured" type="checkbox"> Show in Featured</label>
 </div><div class="form-actions"><button class="primary" type="submit" id="save-button">Save project</button><button class="secondary" type="button" id="cancel-edit" hidden>Cancel edit</button></div></form><p id="form-message" class="message" role="status"></p>
 <p class="help">For a new image, first upload the image file to the repository root or a public image host, then paste its path or URL here.</p></section>
+
+<section class="panel editor-panel theme-editor">
+  <div class="panel-heading"><h2>Website Theme &amp; Motion</h2><span class="secure-tag">LIVE SITE SETTINGS</span></div>
+  <p class="muted">Change the website accent and background colors, or turn motion effects on and off.</p>
+  <form id="theme-form">
+    <div class="form-grid">
+      <label>Accent color<input id="theme-accent" type="color" value="#C8F635"></label>
+      <label>Background color<input id="theme-background" type="color" value="#080B13"></label>
+      <label class="check-label"><input id="theme-animations" type="checkbox" checked> Enable premium animations</label>
+    </div>
+    <div class="form-actions"><button class="primary" type="submit" id="save-theme-button">Save Theme</button><button class="secondary" type="button" id="reset-theme-button">Reset to JM VISUALS</button></div>
+  </form>
+  <p id="theme-message" class="message" role="status"></p>
+  <p class="help">Theme changes are stored in Supabase and apply to the public website after the new website version is published.</p>
+</section>
+
 <section class="projects-section"><div class="list-heading"><h2>Existing projects</h2><span id="project-count" class="muted"></span></div><div id="project-list" class="project-list" aria-live="polite"></div></section>
 </section><p class="footer-note">JM VISUALS · Authorized access only</p></main></body></html>
