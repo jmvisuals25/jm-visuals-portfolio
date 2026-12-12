@@ -8,6 +8,7 @@ create table if not exists public.site_settings (
 
 alter table public.site_settings enable row level security;
 
+revoke all privileges on public.site_settings from public, anon, authenticated;
 grant select on public.site_settings to anon, authenticated;
 grant insert, update on public.site_settings to authenticated;
 
