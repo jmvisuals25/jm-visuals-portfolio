@@ -53,3 +53,17 @@ body.motion-off *,body.motion-off *::before,body.motion-off *::after{animation:n
 @media(prefers-reduced-motion:reduce){.motion-enabled .reveal-on-scroll,.motion-enabled .hero-copy,.motion-enabled .hero-visual{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
 
 body{background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--lime) 13%,transparent),transparent 38%),radial-gradient(ellipse at 88% 28%,color-mix(in srgb,var(--lime) 7%,transparent),transparent 32%),radial-gradient(ellipse at 50% 80%,color-mix(in srgb,var(--lime) 6%,transparent),transparent 40%)}
+
+
+/* English / Arabic language switcher and RTL layout */
+.language-toggle{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#f5f7ff;border-radius:10px;padding:10px 13px;font:600 12px 'DM Sans','Noto Sans Arabic',sans-serif;cursor:pointer;transition:.25s}
+.language-toggle:hover{border-color:var(--lime);color:var(--lime)}
+[dir="rtl"] body{font-family:'Noto Sans Arabic','DM Sans',Arial,sans-serif}
+[dir="rtl"] .hero-copy{text-align:right}
+[dir="rtl"] .hero h1,[dir="rtl"] .section-heading h2,[dir="rtl"] .contact-panel h2{letter-spacing:0;line-height:1.35}
+[dir="rtl"] .hero .btn{margin:18px 0 0 10px}
+[dir="rtl"] .panel ul{padding-left:0;padding-right:18px}
+[dir="rtl"] .floating-label{left:auto;right:-24px}
+[dir="rtl"] .meta{letter-spacing:0}
+[dir="rtl"] .filter-btn{font-family:'Noto Sans Arabic','DM Sans',sans-serif}
+@media(max-width:520px){[dir="rtl"] .floating-label{left:auto;right:8px}}
