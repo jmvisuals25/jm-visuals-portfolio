@@ -78,3 +78,7 @@ body{background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--
   #site-nav.is-open{display:flex}
   #site-nav a{padding:12px 10px;border-top:1px solid rgba(255,255,255,.07)}
 }
+
+
+/* Empty portfolio state */
+.portfolio-empty{grid-column:1/-1;margin:0;padding:34px 20px;text-align:center;color:#aeb8ca;border:1px dashed var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
