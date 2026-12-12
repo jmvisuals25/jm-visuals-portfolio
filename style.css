@@ -31,3 +31,23 @@
 .lightbox-overlay{position:fixed;inset:0;background:#050609ee;z-index:100;display:grid;place-items:center;padding:20px;cursor:zoom-out}
 .lightbox-overlay img{max-width:95vw;max-height:90vh;object-fit:contain;border-radius:12px}
 @media(max-width:520px){.portfolio-card img{height:auto;max-height:400px}}
+
+
+/* JM VISUALS: configurable theme + refined motion */
+:root{--lime:#C8F635;--page-bg:#080B13;--theme-glow:color-mix(in srgb,var(--lime) 16%,transparent);--line:color-mix(in srgb,var(--lime) 25%,transparent)}
+body{background-color:var(--page-bg)}
+nav a:hover,.eyebrow,small,.stats strong,.cards article>span,.floating-label,.hero h1 em{color:var(--lime)}
+.talk,.btn,.filter-btn.active,.filter-btn:hover{background:var(--lime);border-color:var(--lime);color:#10130a}
+.hero-visual:before{border-color:color-mix(in srgb,var(--lime) 24%,transparent)}
+.hero h1 em,.section-heading h2 em,.contact-panel h2 em{-webkit-text-stroke-color:var(--lime)}
+.filter-btn.active,.filter-btn:hover{box-shadow:0 0 22px var(--theme-glow)}
+.cards article:hover,.portfolio-card:hover{border-color:color-mix(in srgb,var(--lime) 48%,transparent)}
+.portfolio-card figcaption{border-top:1px solid color-mix(in srgb,var(--lime) 12%,transparent)}
+body.motion-off *,body.motion-off *::before,body.motion-off *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.motion-enabled .reveal-on-scroll{opacity:0;transform:translateY(24px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}
+.motion-enabled .reveal-on-scroll.is-visible{opacity:1;transform:translateY(0)}
+.motion-enabled .hero-copy{animation:jm-rise .9s cubic-bezier(.2,.7,.2,1) both}
+.motion-enabled .hero-visual{animation:jm-float-in 1.1s .12s cubic-bezier(.2,.7,.2,1) both}
+@keyframes jm-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes jm-float-in{from{opacity:0;transform:translateY(26px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.motion-enabled .reveal-on-scroll,.motion-enabled .hero-copy,.motion-enabled .hero-visual{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
