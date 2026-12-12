@@ -149,10 +149,18 @@
         .order('featured', { ascending: false })
         .order('display_order', { ascending: true });
       if (error) throw error;
-      if (Array.isArray(data) && data.length) {
+      if (Array.isArray(data)) {
         portfolioRows = data;
         renderFilters();
-        renderPortfolio('all');
+        if (data.length) {
+          renderPortfolio('all');
+        } else if (gallery) {
+          gallery.replaceChildren();
+          const empty = document.createElement('p');
+          empty.className = 'portfolio-empty';
+          empty.textContent = 'New work is coming soon.';
+          gallery.append(empty);
+        }
       }
     } catch (error) {
       console.warn('JM VISUALS portfolio is using its local fallback gallery.', error.message);
