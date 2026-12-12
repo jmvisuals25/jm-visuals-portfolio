@@ -1,0 +1,40 @@
+name: Portfolio browser QA
+
+on:
+  push:
+    branches:
+      - feature/supabase-portfolio-integration
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JavaScript syntax
+        run: |
+          node --check script.js
+          node --check admin.js
+          node --check language.js
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local preview server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/jm-preview.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/jm-preview.log
+          exit 1
+      - name: Run browser QA
+        run: node --test tests/browser-qa.test.mjs
