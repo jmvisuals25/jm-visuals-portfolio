@@ -6,6 +6,46 @@
   const loginPanel = $('#login-panel'), dashboard = $('#dashboard');
   const loginMessage = $('#login-message'), formMessage = $('#form-message'), projectList = $('#project-list');
   let projects = [];
+  const themeMessage = $('#theme-message');
+  const defaultTheme = { accentColor: '#C8F635', backgroundColor: '#080B13', animations: true };
+  let currentTheme = { ...defaultTheme };
+
+  async function loadThemeSettings() {
+    const { data, error } = await db.from('site_settings').select('value').eq('key', 'public_theme').maybeSingle();
+    if (error) { message(themeMessage, 'Theme settings table is not ready yet. Publish the database setup before using this section.', true); return; }
+    currentTheme = { ...defaultTheme, ...(data?.value || {}) };
+    $('#theme-accent').value = currentTheme.accentColor;
+    $('#theme-background').value = currentTheme.backgroundColor;
+    $('#theme-animations').checked = currentTheme.animations !== false;
+    message(themeMessage, 'Theme settings loaded.');
+  }
+
+  $('#theme-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const payload = {
+      accentColor: $('#theme-accent').value,
+      backgroundColor: $('#theme-background').value,
+      animations: $('#theme-animations').checked
+    };
+    const button = $('#save-theme-button');
+    button.disabled = true;
+    message(themeMessage, 'Saving theme settings…');
+    const { error } = await db.from('site_settings').upsert(
+      { key: 'public_theme', value: payload, updated_at: new Date().toISOString() },
+      { onConflict: 'key' }
+    );
+    button.disabled = false;
+    if (error) { message(themeMessage, error.message, true); return; }
+    currentTheme = payload;
+    message(themeMessage, 'Theme saved. It will appear on the live website after the website update is published.');
+  });
+
+  $('#reset-theme-button').addEventListener('click', () => {
+    $('#theme-accent').value = defaultTheme.accentColor;
+    $('#theme-background').value = defaultTheme.backgroundColor;
+    $('#theme-animations').checked = true;
+  });
+
   function message(node, text, isError = false) { node.textContent = text; node.classList.toggle('error', isError); }
   function showLogin(text = '') { loginPanel.hidden = false; dashboard.hidden = true; message(loginMessage, text); }
 
@@ -83,7 +123,7 @@
   async function loadProjects() {
     const { data, error } = await db.from('portfolio_projects').select('id,title,image_url,category,description,featured,display_order').order('featured', { ascending: false }).order('display_order', { ascending: true });
     if (error) { message(formMessage, error.message, true); return; }
-    projects = data || []; renderProjects();
+    projects = data || []; renderProjects(); await loadThemeSettings();
   }
   db.auth.onAuthStateChange((_event, session) => { if (!session) showLogin(); });
   checkAdmin();
