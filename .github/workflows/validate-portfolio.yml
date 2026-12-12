@@ -1,0 +1,25 @@
+name: Validate portfolio JavaScript
+
+on:
+  push:
+    branches:
+      - feature/supabase-portfolio-integration
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JavaScript syntax
+        run: |
+          node --check script.js
+          node --check admin.js
+          node --check language.js
