@@ -8,6 +8,13 @@
   let projects = [];
   const themeMessage = $('#theme-message');
   const defaultTheme = { accentColor: '#C8F635', backgroundColor: '#080B13', animations: true };
+  const themePresets = {
+    lime: { accentColor: '#C8F635', backgroundColor: '#080B13' },
+    blue: { accentColor: '#48A9FF', backgroundColor: '#0B1220' },
+    purple: { accentColor: '#B58AFF', backgroundColor: '#15101F' },
+    red: { accentColor: '#FF5364', backgroundColor: '#171014' },
+    gold: { accentColor: '#D9B76E', backgroundColor: '#171612' }
+  };
   let currentTheme = { ...defaultTheme };
 
   async function loadThemeSettings() {
@@ -17,9 +24,16 @@
     $('#theme-accent').value = currentTheme.accentColor;
     $('#theme-background').value = currentTheme.backgroundColor;
     $('#theme-animations').checked = currentTheme.animations !== false;
+    $('#theme-preset').value = Object.keys(themePresets).find(key => themePresets[key].accentColor === currentTheme.accentColor && themePresets[key].backgroundColor === currentTheme.backgroundColor) || 'custom';
     message(themeMessage, 'Theme settings loaded.');
   }
 
+  $('#theme-preset').addEventListener('change', event => {
+    const preset = themePresets[event.target.value];
+    if (!preset) return;
+    $('#theme-accent').value = preset.accentColor;
+    $('#theme-background').value = preset.backgroundColor;
+  });
   $('#theme-form').addEventListener('submit', async event => {
     event.preventDefault();
     const payload = {
@@ -37,13 +51,14 @@
     button.disabled = false;
     if (error) { message(themeMessage, error.message, true); return; }
     currentTheme = payload;
-    message(themeMessage, 'Theme saved. It will appear on the live website after the website update is published.');
+    message(themeMessage, 'Theme saved. Visitors will see the new colors and motion settings on their next page load.');
   });
 
   $('#reset-theme-button').addEventListener('click', () => {
     $('#theme-accent').value = defaultTheme.accentColor;
     $('#theme-background').value = defaultTheme.backgroundColor;
     $('#theme-animations').checked = true;
+    $('#theme-preset').value = 'lime';
   });
 
   function message(node, text, isError = false) { node.textContent = text; node.classList.toggle('error', isError); }
