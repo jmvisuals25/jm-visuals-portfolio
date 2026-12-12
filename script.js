@@ -1,68 +1,150 @@
-document.querySelectorAll('nav a').forEach(link=>link.addEventListener('click',()=>{document.querySelector(link.getAttribute('href'))?.scrollIntoView({behavior:'smooth'});}));
+(() => {
+  const navLinks = document.querySelectorAll('nav a');
+  navLinks.forEach(link => link.addEventListener('click', () => {
+    document.querySelector(link.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+  }));
 
-const gallery = document.querySelector('#portfolio-gallery');
-let portfolioRows = [];
+  const gallery = document.querySelector('#portfolio-gallery');
+  const filterBar = document.querySelector('.portfolio-filters');
+  let portfolioRows = [];
+  let currentFilter = 'all';
 
-function renderPortfolio(filter = 'all') {
-  if (!gallery || !portfolioRows.length) return;
-  const rows = filter === 'featured' ? portfolioRows.filter(item => item.featured) : portfolioRows;
-  gallery.replaceChildren();
-  rows.forEach(item => {
-    const card = document.createElement('figure');
-    card.className = 'portfolio-card';
-    const image = document.createElement('img');
-    image.src = item.image_url;
-    image.alt = item.title;
-    image.loading = 'lazy';
-    image.dataset.lightbox = 'true';
-    const caption = document.createElement('figcaption');
-    caption.textContent = item.title;
-    card.append(image, caption);
-    gallery.append(card);
+  function renderFilters() {
+    if (!filterBar) return;
+    filterBar.querySelectorAll('[data-dynamic-filter]').forEach(node => node.remove());
+    const categories = [...new Set(portfolioRows.map(item => item.category).filter(Boolean))].sort();
+    categories.forEach(category => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'filter-btn';
+      button.dataset.filter = 'category:' + category;
+      button.dataset.dynamicFilter = 'true';
+      button.textContent = category;
+      filterBar.append(button);
+    });
+    filterBar.querySelectorAll('.filter-btn').forEach(button => {
+      button.classList.toggle('active', button.dataset.filter === currentFilter);
+    });
+  }
+
+  function renderPortfolio(filter = currentFilter) {
+    if (!gallery || !portfolioRows.length) return;
+    currentFilter = filter;
+    let rows = portfolioRows;
+    if (filter === 'featured') rows = portfolioRows.filter(item => item.featured);
+    else if (filter.startsWith('category:')) {
+      const category = filter.slice('category:'.length);
+      rows = portfolioRows.filter(item => item.category === category);
+    }
+    gallery.replaceChildren();
+    rows.forEach(item => {
+      const card = document.createElement('figure');
+      card.className = 'portfolio-card';
+      const image = document.createElement('img');
+      image.src = item.image_url;
+      image.alt = item.title || 'JM VISUALS portfolio project';
+      image.loading = 'lazy';
+      const caption = document.createElement('figcaption');
+      caption.textContent = item.title || 'Selected Work';
+      card.append(image, caption);
+      gallery.append(card);
+      addReveal(card);
+    });
+    if (window.JM_REVEAL_OBSERVER) {
+      gallery.querySelectorAll('.reveal-on-scroll').forEach(node => window.JM_REVEAL_OBSERVER.observe(node));
+    }
+    if (filterBar) filterBar.querySelectorAll('.filter-btn').forEach(button => {
+      button.classList.toggle('active', button.dataset.filter === currentFilter);
+    });
+  }
+
+  if (filterBar) filterBar.addEventListener('click', event => {
+    const button = event.target.closest('.filter-btn');
+    if (!button) return;
+    renderPortfolio(button.dataset.filter || 'all');
   });
-}
 
-document.querySelectorAll('.filter-btn').forEach(button => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('.filter-btn').forEach(item => item.classList.remove('active'));
-    button.classList.add('active');
-    renderPortfolio(button.dataset.filter);
+  document.addEventListener('click', event => {
+    const image = event.target.closest('.gallery img');
+    if (!image) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'lightbox-overlay';
+    const big = document.createElement('img');
+    big.src = image.src;
+    big.alt = image.alt;
+    overlay.append(big);
+    overlay.addEventListener('click', () => overlay.remove());
+    document.body.append(overlay);
   });
-});
 
-document.addEventListener('click', event => {
-  const image = event.target.closest('.gallery img');
-  if (!image) return;
-  const overlay = document.createElement('div');
-  overlay.className = 'lightbox-overlay';
-  const big = document.createElement('img');
-  big.src = image.src;
-  big.alt = image.alt;
-  overlay.append(big);
-  overlay.addEventListener('click', () => overlay.remove());
-  document.body.append(overlay);
-});
+  function addReveal(node) {
+    if (!node || !document.documentElement.classList.contains('motion-enabled')) return;
+    node.classList.add('reveal-on-scroll');
+    if (window.JM_REVEAL_OBSERVER) window.JM_REVEAL_OBSERVER.observe(node);
+  }
 
-async function loadPortfolioFromSupabase() {
-  if (!window.supabase || !window.JM_SUPABASE_CONFIG || !gallery) return;
-  try {
+  function enableMotion(enabled) {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.documentElement.classList.toggle('motion-enabled', Boolean(enabled && !reduced));
+    document.body.classList.toggle('motion-off', !enabled || reduced);
+    if (!enabled || reduced || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+    window.JM_REVEAL_OBSERVER = observer;
+    document.querySelectorAll('main section, .section-heading, .panel, .cards article, .contact-panel').forEach(addReveal);
+  }
+
+  function applyTheme(settings) {
+    const root = document.documentElement;
+    const accent = /^#[0-9a-fA-F]{6}$/.test(settings?.accentColor || '') ? settings.accentColor : '#C8F635';
+    const background = /^#[0-9a-fA-F]{6}$/.test(settings?.backgroundColor || '') ? settings.backgroundColor : '#080B13';
+    root.style.setProperty('--lime', accent);
+    root.style.setProperty('--page-bg', background);
+    root.style.setProperty('--theme-glow', 'color-mix(in srgb,' + accent + ' 16%,transparent)');
+    enableMotion(settings?.animations !== false);
+  }
+
+  async function loadPortfolioFromSupabase() {
+    if (!window.supabase || !window.JM_SUPABASE_CONFIG) {
+      enableMotion(true);
+      return;
+    }
     const client = window.supabase.createClient(
       window.JM_SUPABASE_CONFIG.url,
       window.JM_SUPABASE_CONFIG.publishableKey
     );
-    const { data, error } = await client
-      .from('portfolio_projects')
-      .select('id,title,image_url,category,description,featured,display_order')
-      .order('featured', { ascending: false })
-      .order('display_order', { ascending: true });
-    if (error) throw error;
-    if (Array.isArray(data) && data.length) {
-      portfolioRows = data;
-      renderPortfolio('all');
+    try {
+      const { data: settings, error: settingsError } = await client
+        .from('site_settings').select('value').eq('key', 'public_theme').maybeSingle();
+      if (!settingsError && settings?.value) applyTheme(settings.value);
+      else enableMotion(true);
+    } catch (error) {
+      enableMotion(true);
+      console.warn('JM VISUALS theme settings could not be loaded.', error.message);
     }
-  } catch (error) {
-    console.warn('JM VISUALS portfolio is using its local fallback gallery.', error.message);
+    try {
+      const { data, error } = await client
+        .from('portfolio_projects')
+        .select('id,title,image_url,category,description,featured,display_order')
+        .order('featured', { ascending: false })
+        .order('display_order', { ascending: true });
+      if (error) throw error;
+      if (Array.isArray(data) && data.length) {
+        portfolioRows = data;
+        renderFilters();
+        renderPortfolio('all');
+      }
+    } catch (error) {
+      console.warn('JM VISUALS portfolio is using its local fallback gallery.', error.message);
+      enableMotion(true);
+    }
   }
-}
 
-loadPortfolioFromSupabase();
+  loadPortfolioFromSupabase();
+})();
