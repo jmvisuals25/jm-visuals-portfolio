@@ -23,3 +23,6 @@ button{border:0;border-radius:10px;padding:12px 17px;font-weight:700;cursor:poin
 @media(max-width:650px){.admin-shell{width:min(100% - 24px,1080px);padding-top:18px}.panel{padding:19px}.dashboard-heading{align-items:flex-start}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.check-label{padding-top:0}.project-row{grid-template-columns:64px minmax(0,1fr)}.project-row img{width:64px;height:60px}.project-actions{grid-column:1/-1;justify-content:flex-end}.admin-header{margin-bottom:28px}}
 
 .theme-editor{margin:28px 0}.theme-editor input[type="color"]{height:48px;min-width:70px;padding:4px;cursor:pointer}.theme-editor .check-label{padding-top:24px}
+
+select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;background:#0b0e14;color:var(--white);outline:none}
+select:focus{border-color:var(--lime);box-shadow:0 0 0 3px #c8f6351a}
